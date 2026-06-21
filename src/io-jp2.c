@@ -17,6 +17,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+#define _GNU_SOURCE // fmemopen() in stop_load
+
 #define GDK_PIXBUF_ENABLE_BACKEND
 	#include <gdk-pixbuf/gdk-pixbuf.h>
 #undef  GDK_PIXBUF_ENABLE_BACKEND
@@ -33,6 +35,7 @@ typedef struct {
 	gpointer user_data;
 	GdkPixbuf *pixbuf;
 	GError **error;
+	GByteArray *data;
 } JP2Context;
 
 static void free_buffer (guchar *pixels, gpointer data)
@@ -162,8 +165,6 @@ static GdkPixbuf *gdk_pixbuf__jp2_image_load(FILE *fp, GError **error)
 	return pixbuf;
 }
 
-#if FALSE
-
 static gpointer gdk_pixbuf__jp2_image_begin_load
 (
 	GdkPixbufModuleSizeFunc size_func,
@@ -177,26 +178,55 @@ static gpointer gdk_pixbuf__jp2_image_begin_load
 	context->prepare_func = prepare_func;
 	context->update_func  = update_func;
 	context->user_data = user_data;
+	context->data = g_byte_array_new();
 	return context;
-}
-
-static gboolean gdk_pixbuf__jp2_image_stop_load(gpointer context, GError **error)
-{
-	JP2Context *data = (JP2Context *) context;
-	g_return_val_if_fail(data != NULL, TRUE);
-	if (data->pixbuf) {
-		g_object_unref(data->pixbuf);
-	}
-	return TRUE;
 }
 
 static gboolean gdk_pixbuf__jp2_image_load_increment(gpointer context, const guchar *buf, guint size, GError **error)
 {
 	JP2Context *data = (JP2Context *) context;
-
-	g_set_error (error, GDK_PIXBUF_ERROR, GDK_PIXBUF_ERROR_FAILED, "Bro, I just can't...");
-	return FALSE;
+	g_byte_array_append(data->data, buf, size);
+	return TRUE;
 }
+
+// JPEG2000 can't be decoded progressively through this API, so buffer the whole file and decode it
+// on stop_load (the same approach the webp/avif/heif loaders use). eom/eog only load incrementally
+// and refuse the format unless this vtable is present.
+static gboolean gdk_pixbuf__jp2_image_stop_load(gpointer context, GError **error)
+{
+	JP2Context *data = (JP2Context *) context;
+	gboolean ok = FALSE;
+	FILE *fp = fmemopen(data->data->data, data->data->len, "rb");
+
+	if(fp)
+	{
+		GdkPixbuf *pixbuf = gdk_pixbuf__jp2_image_load(fp, error);
+		fclose(fp);
+		if(pixbuf)
+		{
+			if(data->prepare_func)
+			{
+				data->prepare_func(pixbuf, NULL, data->user_data);
+			}
+			if(data->update_func)
+			{
+				data->update_func(pixbuf, 0, 0, gdk_pixbuf_get_width(pixbuf), gdk_pixbuf_get_height(pixbuf), data->user_data);
+			}
+			g_object_unref(pixbuf);
+			ok = TRUE;
+		}
+	}
+	else
+	{
+		g_set_error(error, GDK_PIXBUF_ERROR, GDK_PIXBUF_ERROR_FAILED, "Failed to open in-memory buffer");
+	}
+
+	g_byte_array_free(data->data, TRUE);
+	g_free(data);
+	return ok;
+}
+
+#if FALSE
 
 static gboolean gdk_pixbuf__jp2_image_save
 (
@@ -230,11 +260,11 @@ static gboolean gdk_pixbuf__jp2_image_save_to_callback
 void fill_vtable(GdkPixbufModule *module)
 {
 	module->load             = gdk_pixbuf__jp2_image_load;
+	module->begin_load       = gdk_pixbuf__jp2_image_begin_load;
+	module->load_increment   = gdk_pixbuf__jp2_image_load_increment;
+	module->stop_load        = gdk_pixbuf__jp2_image_stop_load;
 	// TODO: consider implementing these
 	//module->save             = gdk_pixbuf__jp2_image_save;
-	//module->stop_load        = gdk_pixbuf__jp2_image_stop_load;
-	//module->begin_load       = gdk_pixbuf__jp2_image_begin_load;
-	//module->load_increment   = gdk_pixbuf__jp2_image_load_increment;
 	//module->save_to_callback = gdk_pixbuf__jp2_image_save_to_callback;
 }
 
