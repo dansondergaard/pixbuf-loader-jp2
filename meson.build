@@ -1,4 +1,4 @@
-project('jp2-pixbuf-loader', 'c')
+project('jp2-pixbuf-loader', 'c', version: '0.1.0')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0', method: 'pkg-config')
 gdk_pixbuf_moduledir = gdk_pixbuf.get_pkgconfig_variable('gdk_pixbuf_moduledir')
 gdk_pixbuf_query_loaders = gdk_pixbuf.get_pkgconfig_variable('gdk_pixbuf_query_loaders')
@@ -15,6 +15,6 @@ pixbuf_loader_openjpeg = shared_library(
     install_dir: gdk_pixbuf_moduledir,
 )
 
-meson.add_install_script(gdk_pixbuf_query_loaders.path(), '--update-cache')
-
-subdir('tests')
+if get_option('tests')
+    subdir('tests')
+endif

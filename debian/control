@@ -1,0 +1,23 @@
+Source: gdk-pixbuf-loader-jp2
+Section: graphics
+Priority: optional
+Maintainer: 64kramsystem <64kramsystem@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ libgdk-pixbuf-2.0-dev,
+ libopenjp2-7-dev,
+ meson,
+ ninja-build,
+ pkg-config,
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/64kramsystem/pixbuf-loader-jp2
+
+Package: gdk-pixbuf-loader-jp2
+Architecture: amd64
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: JPEG 2000 loader for gdk-pixbuf
+ OpenJPEG-based gdk-pixbuf loader with incremental loading support for
+ JPEG 2000 images in applications such as Eye of MATE and Caja.

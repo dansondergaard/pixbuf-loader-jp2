@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -e
+
+case "$1" in
+  configure|triggered)
+    query=$(dpkg-query -L libgdk-pixbuf-2.0-0 2>/dev/null | sed -n '/\/gdk-pixbuf-query-loaders$/p' | head -n 1)
+    if [ -n "$query" ] && [ -x "$query" ]; then
+      "$query" --update-cache
+    fi
+    ;;
+esac
+
+#DEBHELPER#

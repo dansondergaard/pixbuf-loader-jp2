@@ -9,3 +9,13 @@ Adds incremental loading (`begin_load`/`load_increment`/`stop_load`) so eom/eog 
 ```
 meson build && ninja -C build install
 ```
+
+## Debian package
+
+The repository includes Debian packaging for `gdk-pixbuf-loader-jp2`. Package installation and
+removal refresh the gdk-pixbuf loader cache, so the loader file remains owned and upgradeable through
+dpkg rather than being copied directly into `/usr`.
+
+```bash
+DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us
+```
