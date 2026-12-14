@@ -1,3 +1,9 @@
+gdk-pixbuf-loader-jp2 (0.1.1-0sav1) noble; urgency=medium
+
+  * New upstream version 0.1.1.
+
+ -- 64kramsystem <64kramsystem@users.noreply.github.com>  Mon, 14 Dec 2026 12:00:00 +0100
+
 gdk-pixbuf-loader-jp2 (0.1.0-0sav1) noble; urgency=medium
 
   * Package the incremental JPEG 2000 gdk-pixbuf loader.

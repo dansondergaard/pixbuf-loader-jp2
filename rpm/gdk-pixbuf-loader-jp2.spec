@@ -1,5 +1,5 @@
 Name:           gdk-pixbuf-loader-jp2
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        JPEG 2000 loader for gdk-pixbuf
 License:        LGPL-2.1-or-later
@@ -41,5 +41,8 @@ such as Eye of GNOME, Eye of MATE and Caja.
 %{_libdir}/gdk-pixbuf-2.0/*/loaders/libpixbufloader-jp2.so
 
 %changelog
+* Mon Dec 14 2026 Dan Søndergaard <das@birc.au.dk> - 0.1.1-1
+- Update to 0.1.1
+
 * Mon Dec 14 2026 Dan Søndergaard <das@birc.au.dk> - 0.1.0-1
 - Initial RPM package for AlmaLinux 8, 9 and 10
