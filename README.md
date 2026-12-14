@@ -26,7 +26,7 @@ An RPM spec lives in `rpm/`. The package contains only the loader module; the gd
 refreshes the loader cache on install, upgrade and removal.
 
 ```bash
-sudo dnf config-manager --set-enabled crb   # meson is in CRB
+sudo dnf config-manager --set-enabled crb   # meson and openjpeg2-devel are in CRB
 sudo dnf install rpm-build meson gcc gdk-pixbuf2-devel openjpeg2-devel
 rpm/build-rpm.sh
 ```

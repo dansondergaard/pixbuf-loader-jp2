@@ -14,10 +14,10 @@ jobs:
     steps:
       - name: Install build dependencies
         run: |
-          dnf install -y dnf-plugins-core git rpm-build gcc gdk-pixbuf2-devel openjpeg2-devel
-          # meson lives in CRB on EL9
+          # Devel packages such as openjpeg2-devel and meson live in CRB on EL9
+          dnf install -y dnf-plugins-core
           dnf config-manager --set-enabled crb
-          dnf install -y meson
+          dnf install -y git rpm-build gcc meson gdk-pixbuf2-devel openjpeg2-devel
 
       - uses: actions/checkout@v4
 
