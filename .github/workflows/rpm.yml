@@ -19,7 +19,7 @@ jobs:
           dnf config-manager --set-enabled crb
           dnf install -y git rpm-build gcc meson gdk-pixbuf2-devel openjpeg2-devel
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build RPMs
         run: |
@@ -31,7 +31,7 @@ jobs:
           rpm -qlp rpmbuild/RPMS/*/*.rpm
           rpm -qp --requires rpmbuild/RPMS/*/*.rpm
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rpm-el9
           path: |
@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: rpm-el9
           path: rpms
