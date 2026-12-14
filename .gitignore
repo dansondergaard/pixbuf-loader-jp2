@@ -10,3 +10,4 @@ GTAGS
 *.pnm
 *.webp
 
+rpmbuild/

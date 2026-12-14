@@ -19,3 +19,16 @@ dpkg rather than being copied directly into `/usr`.
 ```bash
 DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us
 ```
+
+## RPM package (AlmaLinux 9 / EL9)
+
+An RPM spec lives in `rpm/`. The package contains only the loader module; the gdk-pixbuf2 file trigger
+refreshes the loader cache on install, upgrade and removal.
+
+```bash
+sudo dnf config-manager --set-enabled crb   # meson is in CRB
+sudo dnf install rpm-build meson gcc gdk-pixbuf2-devel openjpeg2-devel
+rpm/build-rpm.sh
+```
+
+The script archives the committed `HEAD` and writes packages to `rpmbuild/RPMS/` and `rpmbuild/SRPMS/`.

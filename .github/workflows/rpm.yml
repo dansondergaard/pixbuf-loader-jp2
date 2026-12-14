@@ -1,0 +1,58 @@
+name: RPM (AlmaLinux 9)
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    steps:
+      - name: Install build dependencies
+        run: |
+          dnf install -y dnf-plugins-core git rpm-build gcc gdk-pixbuf2-devel openjpeg2-devel
+          # meson lives in CRB on EL9
+          dnf config-manager --set-enabled crb
+          dnf install -y meson
+
+      - uses: actions/checkout@v4
+
+      - name: Build RPMs
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          rpm/build-rpm.sh
+
+      - name: Inspect packages
+        run: |
+          rpm -qlp rpmbuild/RPMS/*/*.rpm
+          rpm -qp --requires rpmbuild/RPMS/*/*.rpm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-el9
+          path: |
+            rpmbuild/RPMS/**/*.rpm
+            rpmbuild/SRPMS/*.rpm
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: rpm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rpm-el9
+          path: rpms
+      - name: Attach RPMs to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" $(find rpms -name '*.rpm') --clobber
