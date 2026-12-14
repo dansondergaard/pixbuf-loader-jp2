@@ -101,6 +101,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+        # Immutable releases can't be changed after publishing, so create the
+        # release and attach every asset in a single command.
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" $(find rpms -name '*.rpm' -o -name '*.deb') --clobber
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            $(find rpms \( -name '*.rpm' -o -name '*.deb' \))
