@@ -42,4 +42,4 @@ such as Eye of GNOME, Eye of MATE and Caja.
 
 %changelog
 * Mon Dec 14 2026 Dan Søndergaard <das@birc.au.dk> - 0.1.0-1
-- Initial RPM package for AlmaLinux 9 / EL9
+- Initial RPM package for AlmaLinux 8, 9 and 10

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the RPM from the committed HEAD. Run on AlmaLinux 9 (or a container/mock
+# Build the RPM from the committed HEAD. Run on AlmaLinux 8/9/10 (or a container/mock
 # of it, with the CRB repo enabled) with: dnf install rpm-build meson gcc gdk-pixbuf2-devel openjpeg2-devel
 set -eu
 

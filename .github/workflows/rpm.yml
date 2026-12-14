@@ -1,4 +1,4 @@
-name: RPM (AlmaLinux 9)
+name: RPM (AlmaLinux)
 
 on:
   push:
@@ -9,14 +9,25 @@ on:
 
 jobs:
   rpm:
+    name: AlmaLinux ${{ matrix.version }}
     runs-on: ubuntu-latest
-    container: almalinux:9
+    container: almalinux:${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '8'
+            devel_repo: powertools
+          - version: '9'
+            devel_repo: crb
+          - version: '10'
+            devel_repo: crb
     steps:
       - name: Install build dependencies
         run: |
-          # Devel packages such as openjpeg2-devel and meson live in CRB on EL9
+          # Some devel packages (openjpeg2-devel, meson) live in the CodeReady/PowerTools repo
           dnf install -y dnf-plugins-core
-          dnf config-manager --set-enabled crb
+          dnf config-manager --set-enabled ${{ matrix.devel_repo }}
           dnf install -y git rpm-build gcc meson gdk-pixbuf2-devel openjpeg2-devel
 
       - uses: actions/checkout@v7
@@ -28,15 +39,22 @@ jobs:
 
       - name: Inspect packages
         run: |
-          rpm -qlp rpmbuild/RPMS/*/*.rpm
-          rpm -qp --requires rpmbuild/RPMS/*/*.rpm
+          rpm -qlp rpmbuild/RPMS/*/gdk-pixbuf-loader-jp2-[0-9]*.rpm
+          rpm -qp --requires rpmbuild/RPMS/*/gdk-pixbuf-loader-jp2-[0-9]*.rpm
 
-      - uses: actions/upload-artifact@v7
+      # archive: false uploads each file as-is (no zip); each name is unique
+      # because the file names carry the distribution tag (.el8, .el9, .el10)
+      - name: Upload binary RPM
+        uses: actions/upload-artifact@v7
         with:
-          name: rpm-el9
-          path: |
-            rpmbuild/RPMS/**/*.rpm
-            rpmbuild/SRPMS/*.rpm
+          path: rpmbuild/RPMS/*/gdk-pixbuf-loader-jp2-[0-9]*.rpm
+          archive: false
+
+      - name: Upload source RPM
+        uses: actions/upload-artifact@v7
+        with:
+          path: rpmbuild/SRPMS/*.src.rpm
+          archive: false
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -47,7 +65,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: rpm-el9
+          pattern: '*.rpm'
+          merge-multiple: true
           path: rpms
       - name: Attach RPMs to the release
         env:

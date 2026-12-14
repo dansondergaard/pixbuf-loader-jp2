@@ -20,13 +20,13 @@ dpkg rather than being copied directly into `/usr`.
 DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us
 ```
 
-## RPM package (AlmaLinux 9 / EL9)
+## RPM package (AlmaLinux 8, 9, 10)
 
 An RPM spec lives in `rpm/`. The package contains only the loader module; the gdk-pixbuf2 file trigger
 refreshes the loader cache on install, upgrade and removal.
 
 ```bash
-sudo dnf config-manager --set-enabled crb   # meson and openjpeg2-devel are in CRB
+sudo dnf config-manager --set-enabled crb   # "powertools" on EL8; meson and openjpeg2-devel are there
 sudo dnf install rpm-build meson gcc gdk-pixbuf2-devel openjpeg2-devel
 rpm/build-rpm.sh
 ```
