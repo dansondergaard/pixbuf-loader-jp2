@@ -30,3 +30,9 @@ rpm/build-rpm.sh
 ```
 
 The script archives the committed `HEAD` and writes packages to `rpmbuild/RPMS/` and `rpmbuild/SRPMS/`.
+
+## CI packages
+
+The `Packages` GitHub Actions workflow builds the RPMs (AlmaLinux 8, 9, 10) and the Debian package
+(Ubuntu 24.04) on every push and uploads them as artifacts. Pushing a `v*` tag also attaches them to a
+GitHub release.

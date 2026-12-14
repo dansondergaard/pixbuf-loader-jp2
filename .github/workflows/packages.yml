@@ -1,4 +1,4 @@
-name: RPM (AlmaLinux)
+name: Packages
 
 on:
   push:
@@ -56,22 +56,51 @@ jobs:
           path: rpmbuild/SRPMS/*.src.rpm
           archive: false
 
+  deb:
+    name: Ubuntu 24.04 (deb)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential debhelper dpkg-dev fakeroot meson ninja-build pkg-config \
+            libgdk-pixbuf-2.0-dev libopenjp2-7-dev
+
+      - name: Build deb
+        run: |
+          DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us
+          mkdir -p debs
+          mv ../*.deb debs/
+
+      - name: Inspect package
+        run: |
+          dpkg-deb --info debs/*.deb
+          dpkg-deb --contents debs/*.deb
+
+      - name: Upload deb
+        uses: actions/upload-artifact@v7
+        with:
+          path: debs/*.deb
+          archive: false
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: rpm
+    needs: [rpm, deb]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: '*.rpm'
           merge-multiple: true
           path: rpms
-      - name: Attach RPMs to the release
+      - name: Attach packages to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" $(find rpms -name '*.rpm') --clobber
+          gh release upload "$GITHUB_REF_NAME" $(find rpms -name '*.rpm' -o -name '*.deb') --clobber
